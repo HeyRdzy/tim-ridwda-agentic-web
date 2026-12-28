@@ -3,7 +3,15 @@
     "agentTools": [
       "website_triage_bounty",
       "website_request_approval"
-    ]
+    ],
+    "effects": {
+      "irreversible": [
+        "website_request_approval"
+      ],
+      "write": [
+        "website_triage_bounty"
+      ]
+    }
   },
   "allowed_peers": [],
   "description": "Five discoverable browser agents that triage bounty and hackathon work with a human approval gate: no spend, submit, post, or sign without the human.",
