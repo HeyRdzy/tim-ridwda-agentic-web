@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tim Ridwda — Open Agentic Web</title>
+<link rel="agent-manifest" href="agent-manifest.json">
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0f14;color:#e8eef4;margin:0;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:22px} .sub{color:#9fb3c8}
+.agents{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid #2a3a4a;border-radius:999px;padding:6px 12px;font-size:14px}
+#log{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.msg{border:1px solid #22303f;border-radius:12px;padding:10px 12px;white-space:pre-wrap}
+.me{align-self:flex-end;background:#123524}.tool{color:#9fb3c8;font-size:13px}
+textarea{width:100%;min-height:64px;background:#101820;color:#e8eef4;border:1px solid #2a3a4a;border-radius:10px;padding:10px;box-sizing:border-box}
+button{background:#1f7a4d;color:#fff;border:0;border-radius:10px;padding:10px 18px;margin-top:8px;font-size:16px}
+details{margin-top:16px;border:1px solid #22303f;border-radius:10px;padding:10px}
+input{width:100%;margin:6px 0;padding:8px;background:#101820;color:#e8eef4;border:1px solid #2a3a4a;border-radius:8px;box-sizing:border-box}
+#triage-card{border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>Tim Ridwda — bounty triage agents</h1>
+<p class="sub">Five discoverable browser agents. Muse triages expected value,
+DuskBot checks scope/fee/KYC, OpenClaw plans the workflow, Hermes checks
+lessons, Goose plans the prototype. Safety gate:
+nothing is spent, submitted, posted, or signed without your approval.</p>
+<div class="agents"><span class="chip">Muse · triage</span>
+<span class="chip">DuskBot · audit checklist</span>
+<span class="chip">OpenClaw · workflow</span>
+<span class="chip">Hermes · lessons</span>
+<span class="chip">Goose · prototype</span></div>
+<section id="triage-card" hidden></section>
+<div id="log" aria-live="polite"></div>
+<textarea data-agent-check="input" id="input"
+  placeholder="Paste a bounty or hackathon task, e.g. Critical $500-1000, test invoices only, report by email"></textarea>
+<button data-agent-check="send" id="send">Send</button>
+<details>
+<summary>⚙ AI model settings (bring your own key)</summary>
+<label>API key <input id="key" type="password" autocomplete="off"></label>
+<label>Model <input id="model" value="openrouter/free"></label>
+<label>Provider URL <input id="base" value="https://openrouter.ai/api/v1"></label>
+<button id="save">Save and start</button>
+<button id="wipe">Delete setup</button>
+<p class="sub">Your key stays in this browser and goes only to the router you choose.</p>
+</details>
+<script type="module">
+import { loadNetwork, runAgent } from "./runtime.js";
+const log = document.getElementById("log");
+const add = (text, cls="msg") => { const d=document.createElement("div");
+  d.className=cls; d.textContent=text; log.append(d); return d; };
+const cfg = () => ({ key: localStorage.getItem("tr_key")||"",
+  model: document.getElementById("model").value,
+  baseUrl: document.getElementById("base").value });
+document.getElementById("key").value = localStorage.getItem("tr_key")||"";
+document.getElementById("save").onclick = () => {
+  localStorage.setItem("tr_key", document.getElementById("key").value);
+  add("Setup saved in this browser.", "msg tool"); };
+document.getElementById("wipe").onclick = () => {
+  localStorage.removeItem("tr_key"); document.getElementById("key").value="";
+  add("Setup deleted.", "msg tool"); };
+loadNetwork().then(({manifest}) =>
+  add("Network loaded: " + manifest.networks[0].name +
+      " (front agent " + manifest.networks[0].front_man + ")", "msg tool"))
+  .catch(e => add("Load error: " + e.message, "msg tool"));
+document.getElementById("send").onclick = async () => {
+  const input = document.getElementById("input");
+  const text = input.value.trim(); if (!text) return;
+  add(text, "msg me"); input.value = "";
+  const c = cfg();
+  if (!c.key) { add("Add your API key in AI model settings first — " +
+    "the agents run in your browser on your router.", "msg tool"); return; }
+  try {
+    const reply = await runAgent(c, text, ev => {
+      if (ev.type === "tool") add("Tool: " + ev.name, "msg tool");
+      if (ev.type === "agent") add(ev.name + ": " + ev.reply, "msg"); });
+    add(reply || "(no reply)");
+  } catch (e) { add("Error: " + e.message, "msg tool"); }
+};
+</script>
+</body>
+</html>

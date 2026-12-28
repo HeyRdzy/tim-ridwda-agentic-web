@@ -1,0 +1,26 @@
+{
+  "actions": {
+    "agentTools": [
+      "website_triage_bounty",
+      "website_request_approval"
+    ]
+  },
+  "allowed_peers": [],
+  "description": "Five discoverable browser agents that triage bounty and hackathon work with a human approval gate: no spend, submit, post, or sign without the human.",
+  "llm_router": {
+    "byok_router": "https://openrouter.ai/api/v1",
+    "default_model": "openrouter/free"
+  },
+  "name": "Tim Ridwda Agentic Web",
+  "networks": [
+    {
+      "description": "Muse triages expected value, DuskBot runs the audit checklist, OpenClaw plans workflow and monitoring, Hermes checks research and lessons, Goose plans the prototype build.",
+      "front_man": "muse",
+      "hocon": "tim_ridwda.network.json",
+      "name": "tim_ridwda"
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  }
+}
