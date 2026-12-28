@@ -38,10 +38,10 @@ nothing is spent, submitted, posted, or signed without your approval.</p>
 <button data-agent-check="send" id="send">Send</button>
 <details>
 <summary>⚙ AI model settings (bring your own key)</summary>
-<label>API key <input id="key" type="password" autocomplete="off"></label>
+<label>API key <input data-agent-check="key" id="key" type="password" autocomplete="off"></label>
 <label>Model <input id="model" value="openrouter/free"></label>
 <label>Provider URL <input id="base" value="https://openrouter.ai/api/v1"></label>
-<button id="save">Save and start</button>
+<button data-agent-check="key-save" id="save">Save and start</button>
 <button id="wipe">Delete setup</button>
 <p class="sub">Your key stays in this browser and goes only to the router you choose.</p>
 </details>
